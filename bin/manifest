@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -eu
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=../lib/manifest.sh
+. "$REPO_ROOT/lib/manifest.sh"
+
+main() {
+  local command="${1:-help}"
+  case "$command" in
+    generate|verify)
+      shift
+      "manifest_${command}" "$@"
+      ;;
+    help|-h|--help)
+      manifest_usage
+      ;;
+    *)
+      printf 'error: unknown command: %s\n' "$command" >&2
+      manifest_usage >&2
+      return 2
+      ;;
+  esac
+}
+
+main "$@"
