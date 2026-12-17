@@ -66,6 +66,15 @@ else
   fail "config excludes are applied"
 fi
 
+mkdir -p "$tmp/home/space dir"
+printf 'space\n' > "$tmp/home/space dir/file.txt"
+manifest_generate --root "$tmp/home" --output "$tmp/space.sha256" >/dev/null
+if manifest_verify --root "$tmp/home" --manifest "$tmp/space.sha256" >/dev/null; then
+  ok "verify handles paths with spaces"
+else
+  fail "verify handles paths with spaces"
+fi
+
 printf 'unsafe\n' > "$tmp/unsafe.sha256"
 printf '0000000000000000000000000000000000000000000000000000000000000000  ../escape\n' >> "$tmp/unsafe.sha256"
 if manifest_verify --root "$tmp/home" --manifest "$tmp/unsafe.sha256" >/dev/null 2>&1; then
